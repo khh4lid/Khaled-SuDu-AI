@@ -34,7 +34,7 @@ const pending = (await get<OrdersPage>('?status=Pending&limit=100')).data;
 console.log(
   `\n${ORDERS.toLocaleString('en')} orders, ${REQUESTS} requests each, Node ${process.versions.node}, ${cpus()[0]?.model.trim()}\n`,
 );
-console.log('| Request | p50 | p95 | p99 |\n|---|---:|---:|---:|');
+console.log('| Request | Median | 95% are faster than | 99% are faster than |\n|---|---:|---:|---:|');
 await measure('Open orders, most urgent first (first page)', () => get(`?${OPEN}`));
 await measure('The same list, 10,000 orders further down', () => get(`?${OPEN}&cursor=${deepCursor}`));
 await measure('Overdue orders', () => get(`?${OPEN}&risk=overdue`));
