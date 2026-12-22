@@ -26,6 +26,13 @@ export function describeDueIn(daysUntilDue: number): string {
   return `in ${days(daysUntilDue)}`;
 }
 
+/** "it can start as late as Sun 27 Dec", or that it is already late to start. */
+export function explainStart(startBy: string, today: string): string {
+  if (startBy < today) return `it should have started by ${formatDay(startBy)}`;
+  if (startBy === today) return 'today is the last day to start it';
+  return `it can start as late as ${formatDay(startBy)}`;
+}
+
 /** Says in one sentence where an order's priority comes from. */
 export function explainPriority(order: Order, today: string): string {
   if (!order.priority) return '';
@@ -37,12 +44,6 @@ export function explainPriority(order: Order, today: string): string {
     daysUntilDue < 0
       ? `the due date passed ${days(-daysUntilDue)} ago`
       : `the order is due ${describeDueIn(daysUntilDue)}`;
-  const start =
-    startBy < today
-      ? `it should have started by ${formatDay(startBy)}`
-      : startBy === today
-        ? 'today is the last day to start it'
-        : `it can start as late as ${formatDay(startBy)}`;
 
-  return `${units} ${work} and ${due}, so ${start}.`;
+  return `${units} ${work} and ${due}, so ${explainStart(startBy, today)}.`;
 }

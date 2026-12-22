@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError } from '@/api/client';
 import NewOrderForm from '@/components/NewOrderForm.vue';
 import { useNotices } from '@/stores/notices';
-import { makeOrder } from './fixtures';
+import { useOrders } from '@/stores/orders';
+import { makeOrder, makeSummary } from './fixtures';
 
 const mountForm = () => mount(NewOrderForm, { attachTo: document.body });
 type Form = ReturnType<typeof mountForm>;
@@ -13,6 +14,7 @@ const valueOf = (form: Form, id: string) => (form.get(`#${id}`).element as HTMLI
 
 beforeEach(() => {
   setActivePinia(createPinia());
+  useOrders().summary = makeSummary();
   document.body.innerHTML = '';
 });
 
@@ -32,7 +34,7 @@ describe('creating an order', () => {
       quantity: 1200,
       dueDate: '2026-12-25',
     });
-    expect(useNotices().notices[0]!.text).toBe('MO-1045 created with priority 88.');
+    expect(useNotices().notices[0]!.text).toBe('MO-1045 created: it should have started by Sat 19 Dec.');
     expect(valueOf(form, 'product-name')).toBe('');
   });
 

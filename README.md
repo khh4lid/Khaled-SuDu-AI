@@ -36,7 +36,7 @@ Open **http://localhost:5173** and press **Sign in**. The demo account is alread
 
 ### Try this first
 
-1. Under *New order*, type `500 ergonomic chairs by end of June`, then press Enter twice.
+1. Under *New order*, type `4,000 valve bodies in 5 days`, then press Enter twice. The new order goes straight onto the yellow tag, because that much work takes ten days.
 2. Press any number in the **Priority** column to see the reason behind it.
 3. Sign in as `daniel@takt.demo` (same password, `takt-demo`) in a private window. Start an order in one window and watch the other.
 

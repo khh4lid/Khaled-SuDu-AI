@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, useTemplateRef } from 'vue';
 import { api, ApiError } from '@/api/client';
+import { explainStart } from '@/lib/format';
 import { useNotices } from '@/stores/notices';
 import { useOrders } from '@/stores/orders';
 import { useSession } from '@/stores/session';
@@ -64,7 +65,7 @@ async function create() {
   problems.value = {};
   try {
     const order = await orders.create({ ...form, quantity: Number(form.quantity) });
-    notices.show(`${order.reference} created with priority ${order.priority?.score}.`);
+    notices.show(`${order.reference} created: ${explainStart(order.priority!.startBy, orders.summary!.today)}.`);
     Object.assign(form, emptyForm());
     description.value = '';
     draftMessage.value = '';
