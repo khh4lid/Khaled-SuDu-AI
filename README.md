@@ -1,23 +1,30 @@
-# Takt: a production order dashboard
+<img src="docs/brand/banner.webp" alt="Takt: it does four of the five jobs that every production order brings. The app on two phones, on a paper map of Malaysia." width="100%">
 
 [![CI](https://github.com/khh4lid/Khaled-SuDu-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/khh4lid/Khaled-SuDu-AI/actions/workflows/ci.yml)
 
-Handling a production order takes five routine steps: **enter** it, **rank** it, **watch** the date, **tell** the team, and **decide** when to start. Takt does the first four. The fifth stays with the manager.
+**Takt is a production order dashboard for factories**, built with Vue 3, Node.js and SQLite by Khaled Waleed for the SuDu AI Senior Full Stack Developer pre-task.
 
-[![Animated preview of the demo video](docs/media/preview.webp)](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-demo.mp4)
+[![Preview of the film: a ball of paper opens into a map of Malaysia, orders pile up, and Takt sorts them out](docs/media/preview.webp)](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-film.mp4)
 
-**[Watch the one-minute demo video](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-demo.mp4)** (with sound). Every screen in it is the real app. The file is [in this repository](docs/media/takt-demo.mp4) too.
+**[Watch the film](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-film.mp4)** (90 seconds, with sound). Every screen in it is the real app.
 
-Built with Vue 3, Node.js and SQLite for the SuDu AI Senior Full Stack Developer pre-task.
+| | | |
+|---|---|---|
+| [The problem](#the-problem) | [Where each requirement is met](#where-each-requirement-is-met) | [Splitting into services](#splitting-into-services) |
+| [Run it](#run-it) | [Architecture](#architecture) | [Testing strategy](#testing-strategy) |
+| [See it](#see-it) | [Technical choices](#technical-choices) | [Assumptions and limits](#assumptions-and-limits) |
+| [How the ranking works](#how-the-ranking-works) | [API](#api) | [For non-technical readers](#for-non-technical-readers) |
+| | [Scalability](#scalability) | [AI Usage Log](#ai-usage-log) |
 
-| | |
+## The problem
+
+| One order is easy. Forty are a pile. | Takt keeps the pile sorted. |
 |---|---|
-| [Run it](#run-it) | [Scalability](#scalability) |
-| [What it does](#what-it-does) | [Splitting into services](#splitting-into-services) |
-| [Where each requirement is met](#where-each-requirement-is-met) | [Testing strategy](#testing-strategy) |
-| [Architecture](#architecture) | [Assumptions and limits](#assumptions-and-limits) |
-| [Technical choices](#technical-choices) | [For non-technical readers](#for-non-technical-readers) |
-| [API](#api) | [AI Usage Log](#ai-usage-log) |
+| ![A desk covered in production orders and sticky notes, with the words: it piles up](docs/brand/problem.webp) | ![One yellow job tag: start this next, with the reason and a start button](docs/brand/solution.webp) |
+
+Every production order brings five small jobs. Someone types it in, works out how urgent it is, keeps an eye on the date, tells everyone about changes, and decides when to start. **Takt does the first four and leaves the fifth to a person.**
+
+![Five jobs: enter, rank, watch and tell are done by the software, which is four of five or 80%. Decide stays with a person.](docs/brand/steps.webp)
 
 ## Run it
 
@@ -34,13 +41,8 @@ Open **http://localhost:5173** and press **Sign in**. The demo account is alread
 
 **Prefer Docker?** Run `docker compose up` and open http://localhost:4100.
 
-### Try this first
-
-1. Under *New order*, type `4,000 valve bodies in 5 days`, then press Enter twice. The new order goes straight onto the yellow tag, because that much work takes ten days.
-2. Press any number in the **Priority** column to see the reason behind it.
-3. Sign in as `daniel@takt.demo` (same password, `takt-demo`) in a private window. Start an order in one window and watch the other.
-
-### Commands
+<details>
+<summary>All commands, settings and deployment</summary>
 
 | Command | What it does |
 |---|---|
@@ -54,29 +56,36 @@ Open **http://localhost:5173** and press **Sign in**. The demo account is alread
 
 Every setting has a default. [`backend/.env.example`](backend/.env.example) lists them.
 
-### Deploy it
-
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/khh4lid/Khaled-SuDu-AI)
 
 [`render.yaml`](render.yaml) sets up one free web service that serves both the API and the dashboard, with a generated secret. The free plan has no permanent disk, so the demo data reloads on each start.
 
-## What it does
+</details>
 
-![The dashboard: the next order to start on a yellow job tag, the new order form, and the list of open orders](docs/media/dashboard.png)
+## See it
 
-| Step | What Takt does |
-|---|---|
-| **Enter** | You describe an order in your own words and the form fills itself in. Nothing is saved until you have checked it. |
-| **Rank** | Every open order gets a priority score from 0 to 100, based on quantity and due date. The most urgent is at the top. |
-| **Watch** | Late orders are flagged, and so are orders that can no longer finish on time even though their due date is still ahead. |
-| **Tell** | A change on one screen appears on every other open screen, with the name of the person who made it. |
-| **Decide** | The yellow tag shows which order to start next, and why. A person presses the button. |
+![The dashboard on a desktop screen and on two phones: the next order to start on a yellow tag, the new order form filled in from a sentence, and the list of open orders](docs/brand/screens.webp)
 
-**The priority score is the least-slack rule that planners already use:** days until due, minus days of work. It catches what sorting by due date misses. An order for 3,600 units due in six days needs nine days of work, so it ranks above 800 units due in three days. The rule and the reasons for it are in [`orderPriority.ts`](backend/src/orders/orderPriority.ts).
+**Try this first:**
+
+1. Under *New order*, type `4,000 valve bodies in 5 days`, then press Enter twice. The new order goes straight onto the yellow tag, because that much work takes ten days.
+2. Press any number in the **Priority** column to see the reason behind it.
+3. Sign in as `daniel@takt.demo` (same password, `takt-demo`) in a private window. Start an order in one window and watch the other.
 
 **The design follows control-room practice:** the screen stays calm, so that strong colour can mean "look here". Only late orders, orders at risk and the next decision get one.
 
-<img src="docs/media/phone.png" alt="The same list on a phone, with one card per order" width="280">
+## How the ranking works
+
+![Two orders on a calendar. The larger one is due later, but its nine days of work should have started four days ago, so it goes first.](docs/brand/ranking.webp)
+
+**The order with the least slack goes first.** Slack is the days until an order is due, minus the days of work it needs. It is the rule that production planners already use, and it catches what sorting by due date misses:
+
+| Order | Due in | Work | Slack | Priority |
+|---|---:|---:|---:|---:|
+| 3,600 nitrile glove formers | 5 days | 9 days | **−4 days** | **90** |
+| 800 palm oil filter cartridges | 3 days | 2 days | 1 day | 77 |
+
+The rule and the reasons for it are in [`orderPriority.ts`](backend/src/orders/orderPriority.ts).
 
 ## Where each requirement is met
 
@@ -100,29 +109,11 @@ Every setting has a default. [`backend/.env.example`](backend/.env.example) list
 | **6. Optional** | |
 | JWT sign-in | [`backend/src/auth`](backend/src/auth) |
 | AI-style priority score | [`orderPriority.ts`](backend/src/orders/orderPriority.ts), and orders in plain words in [`orderText.ts`](backend/src/orders/orderText.ts) |
-| Deployment | [One-click Render setup](#deploy-it) and a [Docker image](Dockerfile) that CI builds and starts |
+| Deployment | [One-click Render setup](render.yaml) and a [Docker image](Dockerfile) that CI builds and starts |
 
 ## Architecture
 
-```mermaid
-%%{init: {"layout": "dagre", "flowchart": {"nodeSpacing": 24, "rankSpacing": 36, "subGraphTitleMargin": {"top": 4, "bottom": 14}}}}%%
-flowchart TB
-  subgraph browser["Browser: Vue 3"]
-    components["Components"] --> stores["Pinia stores"]
-    live["Live updates"] --> stores
-    stores --> client["API client<br/>sends JSON"]
-  end
-  subgraph api["API: Node.js and Express"]
-    routes["Routes<br/>check the input"] --> service["Order service<br/>business rules"]
-    service --> repository["OrderRepository"]
-    service --> reader["Order text reader"]
-    service --> bus["EventBus"]
-    repository --> db[("SQLite")]
-    bus --> stream["Event stream"]
-  end
-  client --> api
-  live -- "listens to" --> stream
-```
+![Architecture. In the browser: components use Pinia stores, which use the API client. Its requests go to the API's routes, which call the order service. The service uses the repository, which uses SQLite, the order text reader, and the event bus. The bus feeds an event stream, and live updates in the browser listen to it and refresh the stores.](docs/brand/architecture.webp)
 
 - **Routes** know HTTP, the **service** knows the business rules, and the **repository** knows SQL. None of them does another's job.
 - `OrderRepository`, `EventBus` and `OrderTextReader` are small interfaces. [`application.ts`](backend/src/application.ts) is the only file that picks an implementation, so that is where one is swapped for another.
@@ -144,6 +135,7 @@ frontend/
   tests/          component and store tests
 shared/           types used by both
 e2e/              browser and accessibility tests
+docs/             pictures and the film
 ```
 
 ## Technical choices
@@ -206,6 +198,8 @@ curl -s localhost:4100/api/orders -H "authorization: Bearer $TOKEN" -H 'content-
 
 ## Scalability
 
+![2.5 milliseconds to get the 50 most urgent of 100,000 orders. Sorting by a stored start-by day takes 0.05 ms, and scoring every order before sorting takes 20.9 ms.](docs/brand/speed.webp)
+
 **Measured, not guessed.** `npm run bench` fills a database with 100,000 orders, 20,000 of them open, and sends real HTTP requests, including the session check. On a small cloud machine with two 2.1 GHz cores:
 
 | Request | Median | 95% are faster than | 99% are faster than |
@@ -245,16 +239,7 @@ What comes next, and when:
 
 Order management is the natural first service. It has its own tables and rules, and the rest of the system only needs to hear about its events.
 
-```mermaid
-%%{init: {"layout": "dagre", "flowchart": {"nodeSpacing": 24, "rankSpacing": 36}}}%%
-flowchart TB
-  gateway["API gateway"] --> orders["Orders service"]
-  orders --> db[("orders<br/>order_events")]
-  db -- "outbox relay" --> broker{{"Message broker"}}
-  broker --> scheduling["Scheduling<br/>capacity, priority"]
-  broker --> inventory["Inventory<br/>reserves material"]
-  broker --> notifications["Notifications<br/>live screens, email"]
-```
+![The orders service is cut out with its own data, behind an API gateway. An outbox relay sends every change to a message broker, which feeds scheduling, inventory and notifications.](docs/brand/services.webp)
 
 1. **Publish the events that already exist.** Each change is written to `order_events` in the same transaction as the order, so a small relay can send them to Kafka or NATS without ever losing one. This is the outbox pattern.
 2. **Move live updates to a notifications service** that listens to the broker. The orders API can then scale on its own.
@@ -273,9 +258,9 @@ Two rules keep this reliable. Events may arrive twice, so each consumer remember
 | **API** | Every endpoint over HTTP: creating, validation, paging, permissions, live updates, two managers at once | Runs on a real in-memory SQLite. A mocked database would hide mistakes in the SQL. |
 | **Query plans** | Every view reads from an index | Protects the performance claim |
 | **Component and store** | The list, the form, late answers, bursts of changes | Runs in milliseconds, and covers what is hard to trigger in a browser |
-| **Browser** | The main journey, two people at once, a lost connection, keyboard only, and an accessibility scan of six screens | Proves that the parts work together |
+| **Browser** | The main journey, two people at once, a lost connection, keyboard only, a phone, and an accessibility scan of six screens | Proves that the parts work together |
 
-There are **122 unit, API and component tests** and **6 browser tests**. No test depends on today's date: the clock is fixed. [CI](.github/workflows/ci.yml) runs the first group on Linux and Windows and the second on Linux. It also builds the Docker image and checks that it answers. The first group [passed on macOS](https://github.com/khh4lid/Khaled-SuDu-AI/actions/runs/51101359491) too, but does not run there on every push, because GitHub often has no macOS machine free and reports that as a failure.
+There are **122 unit, API and component tests** and **7 browser tests**. No test depends on today's date: the clock is fixed. [CI](.github/workflows/ci.yml) runs the first group on Linux and Windows and the second on Linux. It also builds the Docker image and checks that it answers.
 
 **Not covered yet:** many users at once under sustained load, and browsers other than Chrome.
 
@@ -296,20 +281,16 @@ Handling a production order takes five routine steps: someone types it in, works
 
 ## AI Usage Log
 
-**Tool:** Claude (Opus 5.6), in the Claude app, with access to a cloud workspace and to this repository.
+I worked with one AI tool, **Claude (Opus 5.6)**. I gave the direction in the prompts below. It wrote the code, the tests, this documentation and the film, and ran the checks.
 
-**Extent:** Claude wrote the code, the tests, this documentation and the demo video in one session. The commits it made carry its name, so the history shows who wrote what.
+<details>
+<summary>Prompt 1: build the project</summary>
 
-### Prompt 1: build the project
-
-**Exact prompt**, sent with the SuDu AI brief as an attached text file and a screenshot of this repository, which was empty at the time:
+**Exact prompt**, sent with the SuDu AI brief and a screenshot of this repository, which was empty at the time:
 
 > upload all your project files to it. Add a README that explains what your project does and how to run it. You can also add a short demo video , now do it take your time please be strict with ceritiria and also be creative and make them love it and also be great and also be awsome i want the best wortk you can do and the video i want it 3d and also snimation explanantion and stylish
 
-**Relevant output.** The complete output is this repository, commit by commit. These are the decisions that Claude proposed and that shaped it:
-
-<details>
-<summary>Concept, architecture and design decisions</summary>
+**Relevant output.** The complete output is the code in this repository. These are the decisions that shaped it:
 
 - **Concept.** "Handling a production order takes five routine steps: enter it, rank it, watch the dates, tell the team, decide to start. The app automates four of the five, which is the 80% goal shown in one screen."
 - **Stack.** Node's built-in SQLite and native TypeScript support, so that there is "no build step for the API and no native modules that can break a reviewer's install".
@@ -317,11 +298,24 @@ Handling a production order takes five routine steps: someone types it in, works
 - **Reliability.** One `order_events` table that serves as audit trail, replay log for live updates, and outbox for a future message broker.
 - **Interface.** The pale green that factories painted their machines, strong colour only where attention is needed, and one bold element: a job tag that says what to start next.
 - **Safety.** *Start* and *Pause* share one button in a fixed place, so a double click can never complete an order by accident.
-- **Video.** A 3D scene written with Three.js, showing stills of the running app. The soundtrack, also generated by code, is in 5/4 time: four machine beats and one handclap, for the four automated steps and the human one.
+
+**How I used it.** As the implementation, after the corrections in the last part of this log.
 
 </details>
 
-**How the output was used.** It is the implementation in this repository, but not as first written. Claude ran and measured each part as it went, and this is what that changed:
+<details>
+<summary>Prompt 2: the brand and the film</summary>
+
+**Prompt, summarised and translated from Arabic:** give the README its own brand, with diagrams, screenshots and visual explanations. Remake the film with paper that crumples and moves, map animation, transitions, phones, colour and music. Tell it as a problem and a solution, with the map and the flag of Malaysia, and with my photo, name and email.
+
+**Relevant output.** The pictures in this file, and the film: a paper world drawn with Three.js, with a physics simulation for the crumpling, map borders from Natural Earth, stills of the running app, and a soundtrack composed in code from sampled instruments.
+
+**How I used it.** As the presentation of the project. The one figure in the film that is not from this project, 2.4 million people in manufacturing, comes from the [Department of Statistics Malaysia](https://www.dosm.gov.my/portal-main/release-content/monthly-manufacturing-statistics-malaysia-july-2026).
+
+</details>
+
+<details>
+<summary>What testing found, and what changed</summary>
 
 | What testing found | What changed |
 |---|---|
@@ -333,3 +327,12 @@ Handling a production order takes five routine steps: someone types it in, works
 | A final code review found that a constant stream of changes could postpone the live refresh forever | The first change now starts the timer and later ones join it. A test covers it. |
 | A browser test showed that the keyboard focus was sometimes lost when a row left the list | The hand-off now follows the row's own events instead of guessing the timing |
 | On a fresh clone, `npm run dev` crashed because there was no `.env` file yet | The file is now optional, and CI starts the development servers on Linux and Windows |
+| On a phone, the reason behind a priority was squeezed into a column two words wide | It now keeps its natural width and moves to the side that has room. A browser test measures it. |
+
+</details>
+
+---
+
+<img src="docs/brand/closing.webp" alt="A yellow job tag: start this next, Khaled Waleed, Full Stack Developer, Malaysia, khaled0wleed@gmail.com. The next decision is yours." width="100%">
+
+**Khaled Waleed**, [khaled0wleed@gmail.com](mailto:khaled0wleed@gmail.com)
