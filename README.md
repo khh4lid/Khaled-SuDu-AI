@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/khh4lid/Khaled-SuDu-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/khh4lid/Khaled-SuDu-AI/actions/workflows/ci.yml)
 
-**Takt is a production order dashboard for factories**, built with Vue 3, Node.js and SQLite by Khaled Waleed for the SuDu AI Senior Full Stack Developer pre-task.
+**Takt is a production order dashboard for factories**, built with Vue 3, Node.js and SQLite by Khaled Waleed for the SuDu AI Full Stack Engineer pre-task.
 
 <a href="https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-film.mp4"><img src="docs/media/preview.webp" alt="Preview of the film: a ball of paper opens into a map of Malaysia, orders pile up, and Takt sorts them out" width="100%"></a>
 
@@ -49,6 +49,7 @@ Open **http://localhost:5173** and press **Sign in**. The demo account is alread
 | `npm run dev` | API on port 4100 and dashboard on port 5173, both reloading as you edit |
 | `npm run build`, then `npm start` | Production build, served by the API on port 4100 |
 | `npm test` | Unit, API and component tests |
+| `npm run coverage` | How much of the code those tests reach |
 | `npm run test:e2e` | Browser and accessibility tests, in your installed Chrome |
 | `npm run check` | Linting, type checks, tests and build: what CI runs |
 | `npm run seed` | Resets the database to fresh demo orders |
@@ -157,7 +158,7 @@ The smaller libraries each do one job:
 
 - **API:** `jose` signs tokens, `helmet` sets security headers, `express-rate-limit` slows down password guessing, and `chrono-node` reads dates such as "next Friday".
 - **Dashboard:** the Sofia Sans fonts are npm packages, so the page loads nothing from other websites and also works on a plant network without internet access.
-- **Quality:** Playwright runs the browser tests, and axe checks the accessibility rules in them. Vue Test Utils and jsdom test components without a browser. ESLint, with plugins for Vue and accessibility, and Prettier keep the code consistent. `concurrently` starts both development servers with one command.
+- **Quality:** Playwright runs the browser tests, and axe checks the accessibility rules in them. Vue Test Utils and jsdom test components without a browser, and Vitest's V8 plugin measures coverage. ESLint, with plugins for Vue and accessibility, and Prettier keep the code consistent. `concurrently` starts both development servers with one command.
 
 ## API
 
@@ -262,6 +263,8 @@ Two rules keep this reliable. Events may arrive twice, so each consumer remember
 
 There are **122 unit, API and component tests** and **7 browser tests**. No test depends on today's date: the clock is fixed. [CI](.github/workflows/ci.yml) runs the first group on Linux and Windows and the second on Linux. It also builds the Docker image and checks that it answers.
 
+The first group covers **99% of the lines in the order logic**, 88% of the whole API and 57% of the dashboard. The browser tests cover the dashboard's main journeys, and are not part of these numbers. `npm run coverage` measures them.
+
 **Not covered yet:** many users at once under sustained load, and browsers other than Chrome.
 
 ## Assumptions and limits
@@ -333,6 +336,6 @@ I worked with one AI tool, **Claude (Opus 5.6)**. I gave the direction in the pr
 
 ---
 
-<img src="docs/brand/closing.webp" alt="A yellow job tag: start this next, Khaled Waleed, Full Stack Developer, Malaysia, khaled0wleed@gmail.com. The next decision is yours." width="100%">
+<img src="docs/brand/closing.webp" alt="A yellow job tag: start this next, Khaled Waleed, Full Stack Engineer, Malaysia, khaled0wleed@gmail.com. The next decision is yours." width="100%">
 
 **Khaled Waleed**, [khaled0wleed@gmail.com](mailto:khaled0wleed@gmail.com)
