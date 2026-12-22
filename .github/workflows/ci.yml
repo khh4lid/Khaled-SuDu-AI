@@ -25,6 +25,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: The development servers start, and the dashboard reaches the API
+        shell: bash
+        run: |
+          npm run dev &
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors http://localhost:5173/api/health
 
   browser:
     name: Browser and accessibility tests

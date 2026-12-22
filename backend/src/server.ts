@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { createApplication } from './application.ts';
-import { loadConfig } from './config.ts';
+import { loadConfig, readEnvironment } from './config.ts';
 import { hasOrders, loadDemoData } from './database/demoData.ts';
 
-const config = loadConfig(process.env);
+const config = loadConfig(readEnvironment());
 const { app, db, calendar } = createApplication(config);
 
 if (config.seedDemoData && !hasOrders(db)) {

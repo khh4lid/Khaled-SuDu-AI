@@ -1,10 +1,10 @@
 // Resets the database to fresh demo data, dated from today: npm run seed
-import { loadConfig } from '../src/config.ts';
+import { loadConfig, readEnvironment } from '../src/config.ts';
 import { openDatabase } from '../src/database/database.ts';
 import { loadDemoData } from '../src/database/demoData.ts';
 import { createPlantCalendar } from '../src/plantCalendar.ts';
 
-const config = loadConfig(process.env);
+const config = loadConfig(readEnvironment());
 const db = openDatabase(config.databaseFile);
 const today = createPlantCalendar(config.plantTimeZone).today();
 

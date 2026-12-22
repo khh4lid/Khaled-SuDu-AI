@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 
@@ -23,6 +24,16 @@ const environmentSchema = z.object({
   SEED_DEMO_DATA: z.stringbool().default(true),
   TRUSTED_PROXIES: z.coerce.number().int().min(0).default(0),
 });
+
+/**
+ * The environment, plus backend/.env if there is one. Node's own --env-file-if-exists would do this
+ * too, but together with --watch it crashes when the file is missing.
+ */
+export function readEnvironment(): NodeJS.ProcessEnv {
+  const file = join(BACKEND, '.env');
+  if (existsSync(file)) process.loadEnvFile(file);
+  return process.env;
+}
 
 export type Config = ReturnType<typeof loadConfig>;
 
