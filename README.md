@@ -4,9 +4,9 @@
 
 Handling a production order takes five routine steps: **enter** it, **rank** it, **watch** the date, **tell** the team, and **decide** when to start. Takt does the first four. The fifth stays with the manager.
 
-[![Animated preview of the demo video](docs/media/preview.webp)](docs/media/takt-demo.mp4)
+[![Animated preview of the demo video](docs/media/preview.webp)](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-demo.mp4)
 
-**[Watch the one-minute demo video](docs/media/takt-demo.mp4)** (with sound). Every screen in it is the real app.
+**[Watch the one-minute demo video](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-demo.mp4)** (with sound). Every screen in it is the real app. The file is [in this repository](docs/media/takt-demo.mp4) too.
 
 Built with Vue 3, Node.js and SQLite for the SuDu AI Senior Full Stack Developer pre-task.
 
@@ -105,22 +105,23 @@ Every setting has a default. [`backend/.env.example`](backend/.env.example) list
 ## Architecture
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 36, "subGraphTitleMargin": {"top": 4, "bottom": 14}}}}%%
+flowchart TB
   subgraph browser["Browser: Vue 3"]
-    components["Components"] --> stores["Pinia stores"] --> client["API client"]
+    components["Components"] --> stores["Pinia stores"]
     live["Live updates"] --> stores
+    stores --> client["API client<br/>sends JSON"]
   end
   subgraph api["API: Node.js and Express"]
     routes["Routes<br/>check the input"] --> service["Order service<br/>business rules"]
     service --> repository["OrderRepository"]
-    service --> bus["EventBus"]
     service --> reader["Order text reader"]
+    service --> bus["EventBus"]
+    repository --> db[("SQLite")]
     bus --> stream["Event stream"]
   end
-  db[("SQLite<br/>orders, order_events")]
-  client -- "JSON" --> routes
-  repository --> db
-  stream -- "server-sent events" --> live
+  client --> api
+  live -- "listens to" --> stream
 ```
 
 - **Routes** know HTTP, the **service** knows the business rules, and the **repository** knows SQL. None of them does another's job.
@@ -149,6 +150,7 @@ e2e/              browser and accessibility tests
 
 | Choice | Why | What would change it |
 |---|---|---|
+| **Vue 3, with Pinia and Vite** | Preferred in the brief. One Pinia store owns the list and every request for it, so a slow answer can never replace a newer one. Vite shows each edit at once. | Nothing planned |
 | **SQLite, through Node's built-in module** | Nothing to install or compile, so `npm install` works on any machine. Real SQL, transactions and constraints. | A second API instance. Then PostgreSQL, behind the same interface. |
 | **TypeScript, run directly by Node** | Types shared by both sides, and no build step for the API. | Nothing planned |
 | **Express 5** | Recommended in the brief, and errors in async code reach one handler without extra work. | Nothing planned |
@@ -159,7 +161,11 @@ e2e/              browser and accessibility tests
 | **Vitest** | The same style as Jest, with one runner for both sides. | Nothing planned |
 | **Plain CSS with custom properties** | One screen does not need a framework. | A second screen. Then a shared component library. |
 
-The other libraries each do one job: `jose` signs tokens, `helmet` sets security headers, `express-rate-limit` slows down password guessing, and `chrono-node` reads dates such as "next Friday".
+The smaller libraries each do one job:
+
+- **API:** `jose` signs tokens, `helmet` sets security headers, `express-rate-limit` slows down password guessing, and `chrono-node` reads dates such as "next Friday".
+- **Dashboard:** the Sofia Sans fonts are npm packages, so the page loads nothing from other websites and also works on a plant network without internet access.
+- **Quality:** Playwright runs the browser tests, and axe checks the accessibility rules in them. Vue Test Utils and jsdom test components without a browser. ESLint, with plugins for Vue and accessibility, and Prettier keep the code consistent. `concurrently` starts both development servers with one command.
 
 ## API
 
@@ -240,14 +246,15 @@ What comes next, and when:
 Order management is the natural first service. It has its own tables and rules, and the rest of the system only needs to hear about its events.
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 40}}}%%
+flowchart TB
   gateway["API gateway"] --> orders["Orders service"]
   orders --> db[("orders<br/>order_events")]
   db -- "outbox relay" --> broker{{"Message broker"}}
-  broker --> scheduling["Scheduling<br/>capacity and priority"]
-  broker --> inventory["Inventory<br/>reserve material"]
-  broker --> notifications["Notifications<br/>live screens, email"]
-  broker --> analytics["Analytics"]
+  broker --> scheduling["Scheduling<br/>capacity"]
+  broker --> inventory["Inventory<br/>material"]
+  broker --> notifications["Notifications<br/>screens, email"]
+  broker --> analytics["Analytics<br/>reports"]
 ```
 
 1. **Publish the events that already exist.** Each change is written to `order_events` in the same transaction as the order, so a small relay can send them to Kafka or NATS without ever losing one. This is the outbox pattern.
@@ -320,9 +327,10 @@ Handling a production order takes five routine steps: someone types it in, works
 | What testing found | What changed |
 |---|---|
 | "20 pump housings by Jan 30" was read as January **2030** | The reader now puts the day before the month, and a test covers it |
-| With 100,000 orders, sorting by due date needed a temporary sort, and the summary took 29 ms | The indexes were reordered. The summary dropped to about 8 ms, and a test now guards the query plans. |
+| With 100,000 orders, sorting by due date needed a temporary sort, and the summary took 29 ms | The indexes were reordered. The summary dropped to about 7 ms, and a test now guards the query plans. |
 | The security policy blocked a font that the build had inlined | The build no longer inlines files |
 | On a phone, the page was wider than the screen | The layout was fixed, and the phone view was added to the accessibility scan |
 | Solid buttons in every row competed with the one decision that matters | Row buttons became quiet, so that only the next step stands out |
 | A final code review found that a constant stream of changes could postpone the live refresh forever | The first change now starts the timer and later ones join it. A test covers it. |
 | A browser test showed that the keyboard focus was sometimes lost when a row left the list | The hand-off now follows the row's own events instead of guessing the timing |
+| On a fresh clone, `npm run dev` crashed because there was no `.env` file yet | The file is now optional, and CI starts the development servers on Linux, Windows and macOS |
