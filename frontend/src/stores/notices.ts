@@ -8,6 +8,8 @@ export interface Notice {
 }
 
 const VISIBLE_MS = { info: 5000, problem: 9000 };
+/** Coming back after a break can bring many at once. The list already shows the result of them all. */
+const MOST_AT_ONCE = 3;
 
 /** Short messages about what just happened. NoticeList shows them and reads them to screen readers. */
 export const useNotices = defineStore('notices', () => {
@@ -16,7 +18,7 @@ export const useNotices = defineStore('notices', () => {
 
   function show(text: string, tone: Notice['tone'] = 'info') {
     const id = ++lastId;
-    notices.value.push({ id, text, tone });
+    notices.value = [...notices.value, { id, text, tone }].slice(-MOST_AT_ONCE);
     setTimeout(() => dismiss(id), VISIBLE_MS[tone]);
   }
 

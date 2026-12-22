@@ -9,6 +9,7 @@ export function makeOrder(overrides: Partial<Order> = {}): Order {
     quantity: 3600,
     status: 'Pending',
     dueDate: '2026-12-28',
+    completedOn: null,
     risk: 'at-risk',
     priority: { score: 88, startBy: '2026-12-19', workDays: 9, daysUntilDue: 6 },
     nextStatuses: ['In Progress'],

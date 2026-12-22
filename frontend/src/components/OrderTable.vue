@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { OrderSort } from '@shared/contracts';
-import { computed, nextTick, onBeforeUpdate, onUpdated, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, useTemplateRef } from 'vue';
 import { useOrders } from '@/stores/orders';
 import OrderRow from './OrderRow.vue';
 
+const emit = defineEmits<{ focusLost: [] }>();
 const orders = useOrders();
 const today = computed(() => orders.summary?.today ?? '');
 
@@ -35,29 +36,30 @@ function sortByColumn({ sorts }: Column) {
   void orders.sortBy(orders.sort === first && second ? second : first);
 }
 
-// An order can leave the list when its status changes, and take the focused button with it.
-// Moving the focus to the table keeps keyboard users from being sent back to the top of the page.
+// An order can leave the list when its status changes, and take the focused button with it. The list
+// then takes the focus itself, so that keyboard users are not sent back to the top of the page.
 const table = useTemplateRef('table');
-let hadFocus = false;
-onBeforeUpdate(() => {
-  hadFocus = table.value?.contains(document.activeElement) ?? false;
-});
-onUpdated(async () => {
-  if (!hadFocus) return;
-  await nextTick();
-  requestAnimationFrame(() => {
-    if (document.activeElement === document.body) table.value?.focus();
-  });
+let focusIsLeaving = false;
+
+function beforeRowLeaves(row: Element) {
+  focusIsLeaving ||= row.contains(document.activeElement);
+}
+function afterRowLeft() {
+  if (focusIsLeaving) emit('focusLost');
+  focusIsLeaving = false;
+}
+onBeforeUnmount(() => {
+  if (table.value?.contains(document.activeElement)) emit('focusLost');
 });
 </script>
 
 <template>
-  <table ref="table" role="table" tabindex="-1" :aria-busy="orders.isLoading">
+  <table ref="table" role="table" :aria-busy="orders.isLoading">
     <caption class="visually-hidden">
       {{
         orders.view.label
       }}
-      production orders
+      orders
     </caption>
     <thead role="rowgroup">
       <tr role="row">
@@ -81,7 +83,14 @@ onUpdated(async () => {
       </tr>
     </thead>
     <!-- Rows glide to their new place when the ranking changes. The key stops that between views. -->
-    <TransitionGroup :key="`${orders.viewId} ${orders.sort}`" tag="tbody" name="row" role="rowgroup">
+    <TransitionGroup
+      :key="`${orders.viewId} ${orders.sort}`"
+      tag="tbody"
+      name="row"
+      role="rowgroup"
+      @before-leave="beforeRowLeaves"
+      @after-leave="afterRowLeft"
+    >
       <OrderRow
         v-for="order in orders.orders"
         :key="order.id"
@@ -100,9 +109,6 @@ onUpdated(async () => {
 table {
   width: 100%;
   border-collapse: collapse;
-}
-table:focus {
-  outline: none;
 }
 thead th {
   padding: 0.625rem 0.75rem;

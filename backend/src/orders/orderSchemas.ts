@@ -10,7 +10,8 @@ export const createOrderSchema = z.strictObject({
     .trim()
     .min(1, 'Enter a product name.')
     .min(2, 'Use at least 2 characters.')
-    .max(120, 'Use 120 characters or fewer.'),
+    .max(120, 'Use 120 characters or fewer.')
+    .regex(/^\P{Cc}*$/u, 'Use letters, numbers and punctuation only.'),
   quantity: z
     .number('Enter a quantity as a number.')
     .int('Quantity must be a whole number.')
@@ -33,6 +34,8 @@ export const orderIdSchema = z.strictObject({
 
 const SORTS = ['priority', 'dueDate', '-dueDate', 'quantity', '-quantity', '-updatedAt'] as const satisfies OrderSort[];
 
+const LIMIT = 'Limit must be a whole number from 1 to 100.';
+
 export const listOrdersSchema = z.strictObject({
   /** One status, or several separated by commas. */
   status: z
@@ -43,6 +46,6 @@ export const listOrdersSchema = z.strictObject({
   risk: z.enum(['overdue', 'at-risk'], 'Risk must be overdue or at-risk.').optional(),
   search: z.string().trim().max(100, 'Use 100 characters or fewer.').optional(),
   sort: z.enum(SORTS, `Sort must be one of: ${SORTS.join(', ')}.`).default('priority'),
-  limit: z.coerce.number().int().min(1).max(100, 'Limit must be 100 or less.').default(50),
+  limit: z.coerce.number(LIMIT).int(LIMIT).min(1, LIMIT).max(100, LIMIT).default(50),
   cursor: z.string().max(500).optional(),
 });

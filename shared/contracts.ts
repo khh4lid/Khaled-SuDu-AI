@@ -28,6 +28,8 @@ export interface Order {
   status: OrderStatus;
   /** A calendar day in the plant's time zone (YYYY-MM-DD). */
   dueDate: string;
+  /** The day the order was completed, at the plant (YYYY-MM-DD). Null until then. */
+  completedOn: string | null;
   /** Null once the order is completed. */
   risk: OrderRisk | null;
   /** Null once the order is completed. */

@@ -64,6 +64,11 @@ it('says that nobody is signed in, without treating it as an error', async () =>
   expect(await api.get('/api/auth/session')).toMatchObject({ status: 200, body: { user: null } });
 });
 
+it('treats an address it cannot read as a bad request, not as a server error', async () => {
+  const api = await startTestApi();
+  expect((await api.get('/api/orders/%E0%A4%A')).status).toBe(400);
+});
+
 it('answers unknown endpoints with the same error shape', async () => {
   const api = await startTestApi();
   const response = await api.get('/api/nothing-here');

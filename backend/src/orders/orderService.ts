@@ -29,6 +29,7 @@ export function createOrderService({ orders, events, calendar, readText, unitsPe
       quantity: order.quantity,
       status: order.status,
       dueDate: order.dueDate,
+      completedOn: order.status === 'Completed' ? calendar.dayOf(new Date(order.updatedAt)) : null,
       risk: assessRisk(order, today),
       priority: describePriority(order, today),
       nextStatuses: nextStatuses(order.status),

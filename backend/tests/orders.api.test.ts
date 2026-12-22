@@ -28,6 +28,7 @@ describe('POST /api/orders', () => {
     ['productName', '   ', 'Enter a product name.'],
     ['productName', undefined, 'Enter a product name.'],
     ['productName', 'x'.repeat(121), 'Use 120 characters or fewer.'],
+    ['productName', 'Valve\u0000body', 'Use letters, numbers and punctuation only.'],
     ['quantity', 0, 'Quantity must be at least 1.'],
     ['quantity', -5, 'Quantity must be at least 1.'],
     ['quantity', 2.5, 'Quantity must be a whole number.'],
@@ -46,6 +47,13 @@ describe('POST /api/orders', () => {
     expect(response.status).toBe(400);
     expect(response.body.error).toMatchObject({ code: 'INVALID_INPUT', fields: { [field]: message } });
     expect((await api.get('/api/orders')).body.page.total).toBe(0);
+  });
+
+  it('accepts product names in any script', async () => {
+    const api = await startTestApi();
+    for (const productName of ['صمام هيدروليكي', '液压阀体', 'Bolt 🔩']) {
+      expect((await api.createOrder({ productName })).productName).toBe(productName);
+    }
   });
 
   it('accepts an order due today', async () => {
@@ -170,6 +178,15 @@ describe('PATCH /api/orders/:id', () => {
     }
   });
 
+  it('dates a finished order by the day at the plant', async () => {
+    const api = await startTestApi();
+    await api.createOrder();
+    expect((await api.patch('/api/orders/1001', { status: 'In Progress' })).body.completedOn).toBeNull();
+
+    await api.travelTo('2026-12-22T17:30:00Z'); // already 01:30 on the 23rd in Kuala Lumpur
+    expect((await api.patch('/api/orders/1001', { status: 'Completed' })).body.completedOn).toBe('2026-12-23');
+  });
+
   it('refuses steps that make no sense, and changes nothing', async () => {
     const api = await startTestApi();
     await api.createOrder();
@@ -224,7 +241,7 @@ describe('GET /api/orders/summary', () => {
     await api.createOrder({ quantity: 4000, dueDate: '2026-12-30' }); // too large to finish on time
     await api.createOrder({ quantity: 10, dueDate: '2027-01-30' });
     await api.patch('/api/orders/1001', { status: 'In Progress' });
-    await api.travelTo('2026-12-23');
+    await api.travelTo('2026-12-23T04:00:00Z');
 
     const { body } = await api.get('/api/orders/summary');
 
@@ -242,7 +259,7 @@ describe('GET /api/orders/summary', () => {
       if (i % 3 === 0) await api.patch(`/api/orders/${1001 + i}`, { status: 'In Progress' });
       if (i % 6 === 0) await api.patch(`/api/orders/${1001 + i}`, { status: 'Completed' });
     }
-    await api.travelTo('2026-12-25');
+    await api.travelTo('2026-12-25T04:00:00Z');
     const { data } = (await api.get('/api/orders?limit=100')).body as { data: Order[] };
     const { counts } = (await api.get('/api/orders/summary')).body;
 

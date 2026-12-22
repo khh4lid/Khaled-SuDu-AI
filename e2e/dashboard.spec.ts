@@ -45,6 +45,20 @@ test('a change made by one manager appears on the other screens', async ({ page,
   await expect(daniel.getByText(/Aisha Rahman started MO-\d+\./)).toBeVisible();
 });
 
+test('the dashboard recovers by itself after losing the connection', async ({ page, context }) => {
+  await signIn(page);
+  await expect(page.getByText('Live', { exact: true })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.getByRole('button', { name: /Overdue/ }).click();
+  await expect(page.getByRole('alert')).toContainText("Can't reach the server");
+
+  await context.setOffline(false);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  await expect(page.getByText('Live', { exact: true })).toBeVisible();
+});
+
 test('everything works from the keyboard, and focus is never lost', async ({ page }) => {
   await signIn(page);
   const press = (key: string) => page.keyboard.press(key);
@@ -62,6 +76,12 @@ test('everything works from the keyboard, and focus is never lost', async ({ pag
   await expect(rowOf(page, 'Keyboard trays')).toBeVisible();
   await expect(page.getByLabel('Describe it in your own words')).toBeFocused();
 
+  // Starting an order from the tag replaces the tag, together with the button that had the focus.
+  const startOrder = page.getByRole('button', { name: 'Start order' });
+  await startOrder.focus();
+  await press('Enter');
+  await expect(page.getByRole('heading', { name: 'Start this next' })).toBeFocused();
+
   // Starting an order takes it out of the Pending view, together with the button that had the focus.
   await page.getByRole('button', { name: /Pending/ }).click();
   await rowOf(page, 'Keyboard trays')
@@ -69,7 +89,7 @@ test('everything works from the keyboard, and focus is never lost', async ({ pag
     .focus();
   await press('Enter');
   await expect(rowOf(page, 'Keyboard trays')).toBeHidden();
-  await expect(page.getByRole('table')).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Orders' })).toBeFocused();
 });
 
 test('the address keeps the view, and an expired session returns to sign-in', async ({ page, context }) => {

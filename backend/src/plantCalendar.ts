@@ -5,6 +5,8 @@
  */
 export interface PlantCalendar {
   today(): string;
+  /** The day it was at the plant at a given moment. */
+  dayOf(moment: Date): string;
 }
 
 export function createPlantCalendar(timeZone: string, now = () => new Date()): PlantCalendar {
@@ -14,7 +16,8 @@ export function createPlantCalendar(timeZone: string, now = () => new Date()): P
     month: '2-digit',
     day: '2-digit',
   });
-  return { today: () => format.format(now()) };
+  const dayOf = (moment: Date) => format.format(moment);
+  return { dayOf, today: () => dayOf(now()) };
 }
 
 const MS_PER_DAY = 86_400_000;

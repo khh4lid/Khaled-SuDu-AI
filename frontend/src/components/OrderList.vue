@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { OrderSort } from '@shared/contracts';
-import { ref, watch } from 'vue';
+import { ref, useTemplateRef, watch } from 'vue';
 import { formatNumber } from '@/lib/format';
 import { useOrders } from '@/stores/orders';
 import OrderTable from './OrderTable.vue';
 import OrderViewTabs from './OrderViewTabs.vue';
 
 const orders = useOrders();
+const list = useTemplateRef('list');
 
 const SORT_LABELS: Record<OrderSort, string> = {
   priority: 'Most urgent first',
@@ -27,7 +28,7 @@ watch(searchText, (text) => {
 </script>
 
 <template>
-  <section id="orders" class="orders" aria-labelledby="orders-heading">
+  <section id="orders" ref="list" class="orders" tabindex="-1" aria-labelledby="orders-heading">
     <h2 id="orders-heading" class="visually-hidden">Orders</h2>
     <div class="controls">
       <OrderViewTabs />
@@ -54,7 +55,7 @@ watch(searchText, (text) => {
         <button type="button" class="button" @click="orders.load()">Try again</button>
       </div>
       <template v-else>
-        <OrderTable v-if="orders.orders.length > 0" />
+        <OrderTable v-if="orders.orders.length > 0" @focus-lost="list?.focus()" />
         <p v-else-if="orders.isLoading" class="message">Loading orders…</p>
         <p v-else-if="orders.search" class="message">
           No {{ orders.view.label.toLowerCase() }} orders match “{{ orders.search }}”.
@@ -75,6 +76,9 @@ watch(searchText, (text) => {
 </template>
 
 <style scoped>
+.orders:focus {
+  outline: none;
+}
 .controls {
   display: flex;
   flex-wrap: wrap;

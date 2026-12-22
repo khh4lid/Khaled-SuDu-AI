@@ -59,7 +59,7 @@ function change(status: OrderStatus) {
       >
         {{ toggle.label }}
       </button>
-      <span v-if="order.status === 'Completed'" class="finished">Finished {{ formatDay(order.updatedAt) }}</span>
+      <span v-if="order.completedOn" class="finished">Finished {{ formatDay(order.completedOn) }}</span>
     </td>
   </tr>
 </template>

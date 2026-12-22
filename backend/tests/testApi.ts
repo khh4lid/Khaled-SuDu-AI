@@ -58,10 +58,12 @@ export async function startTestApi({ signedIn = true } = {}) {
     url,
     db,
     clock,
-    token,
-    /** Moves the clock to noon on another day and signs in again, as the old session has ended. */
-    async travelTo(date: string) {
-      clock.now = new Date(`${date}T04:00:00Z`);
+    get token() {
+      return token;
+    },
+    /** Moves the clock and signs in again, because the old session has ended by then. */
+    async travelTo(moment: string) {
+      clock.now = new Date(moment);
       await signIn();
     },
     get: (path: string, headers?: Record<string, string>) => request('GET', path, undefined, headers),

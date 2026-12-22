@@ -10,7 +10,7 @@ CREATE TABLE users (
 
 CREATE TABLE orders (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  product_name TEXT    NOT NULL CHECK (length(product_name) BETWEEN 2 AND 120),
+  product_name TEXT    NOT NULL CHECK (length(product_name) BETWEEN 1 AND 120),
   quantity     INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 1000000),
   due_date     TEXT    NOT NULL CHECK (due_date IS date(due_date)),
   status       TEXT    NOT NULL DEFAULT 'Pending'

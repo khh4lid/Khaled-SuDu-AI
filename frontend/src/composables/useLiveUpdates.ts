@@ -18,13 +18,20 @@ export function useLiveUpdates() {
   const notices = useNotices();
   const isLive = ref(false);
   let stream: EventSource | undefined;
+  let hasDropped = false;
 
   onMounted(() => {
     stream = api.openEventStream();
-    stream.onopen = () => (isLive.value = true);
+    stream.onopen = () => {
+      isLive.value = true;
+      // Catch up after a break even if no event was missed, because a refresh may have failed.
+      if (hasDropped) orders.refreshSoon();
+      hasDropped = false;
+    };
     stream.onmessage = ({ data }) => receive(JSON.parse(data) as OrderEvent);
     stream.onerror = () => {
       isLive.value = false;
+      hasDropped = true;
       // The browser reconnects by itself, except after a refusal: then the session is over.
       if (stream?.readyState === EventSource.CLOSED) void session.restore();
     };

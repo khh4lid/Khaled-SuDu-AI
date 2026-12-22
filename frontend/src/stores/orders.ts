@@ -8,8 +8,8 @@ import { useSession } from './session';
 
 const PAGE_SIZE = 50;
 const LARGEST_PAGE = 100;
-/** Several changes in quick succession cause one refresh, not one each. */
-const REFRESH_DELAY_MS = 120;
+/** Changes that arrive within this time share one refresh. */
+const REFRESH_DELAY_MS = 150;
 
 export const useOrders = defineStore('orders', () => {
   const session = useSession();
@@ -36,17 +36,19 @@ export const useOrders = defineStore('orders', () => {
   // Only the latest request may fill the list. Otherwise a slow answer for one view could arrive
   // after a fast one for the next, and replace it.
   let latestRequest = 0;
+  /** "Show more" raises this, and every refresh respects it. */
+  let wantedRows = PAGE_SIZE;
 
   function currentQuery(limit: number): OrderListQuery {
     return { ...view.value.filter, search: search.value.trim(), sort: sort.value, limit };
   }
 
-  /** Loads the current view from the top. A refresh asks for as many rows as are on screen. */
-  async function load(rows = PAGE_SIZE) {
+  /** Loads the current view, with as many rows as the list should show. */
+  async function load() {
     const request = ++latestRequest;
     isLoading.value = true;
     try {
-      const [list, newSummary] = await Promise.all([fetchRows(rows), api.summary()]);
+      const [list, newSummary] = await Promise.all([fetchRows(wantedRows), api.summary()]);
       if (request !== latestRequest) return;
       orders.value = list.data;
       total.value = list.page.total;
@@ -61,48 +63,50 @@ export const useOrders = defineStore('orders', () => {
   }
 
   async function fetchRows(count: number): Promise<OrdersPage> {
-    const query = currentQuery(Math.min(Math.max(count, PAGE_SIZE), LARGEST_PAGE));
-    let list = await api.listOrders(query);
+    let list = await api.listOrders(currentQuery(Math.min(count, LARGEST_PAGE)));
     while (list.data.length < count && list.page.nextCursor) {
-      const next = await api.listOrders({ ...query, cursor: list.page.nextCursor });
+      const limit = Math.min(count - list.data.length, LARGEST_PAGE);
+      const next = await api.listOrders({ ...currentQuery(limit), cursor: list.page.nextCursor });
       list = { data: [...list.data, ...next.data], page: next.page };
     }
     return list;
   }
 
-  async function loadMore() {
-    if (!nextCursor.value) return;
-    const request = ++latestRequest;
-    try {
-      const list = await api.listOrders({ ...currentQuery(PAGE_SIZE), cursor: nextCursor.value });
-      if (request !== latestRequest) return;
-      orders.value = [...orders.value, ...list.data];
-      nextCursor.value = list.page.nextCursor;
-    } catch (error) {
-      if (!session.endIfExpired(error)) notices.show((error as Error).message, 'problem');
-    }
+  /** Asking again for the rows on screen is cheap, and keeps them right if the list has changed. */
+  function loadMore() {
+    wantedRows += PAGE_SIZE;
+    return load();
   }
 
+  function startOver() {
+    wantedRows = PAGE_SIZE;
+    return load();
+  }
+
+  // The first change starts the timer and later ones join it. Restarting the timer each time would
+  // mean that a plant with constant changes never sees a refresh.
   let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   function refreshSoon() {
-    clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(() => load(orders.value.length), REFRESH_DELAY_MS);
+    refreshTimer ??= setTimeout(() => {
+      refreshTimer = undefined;
+      void load();
+    }, REFRESH_DELAY_MS);
   }
 
   function show(id: OrderViewId) {
     viewId.value = id;
     sort.value = view.value.defaultSort;
-    return load();
+    return startOver();
   }
 
   function sortBy(newSort: OrderSort) {
     sort.value = newSort;
-    return load();
+    return startOver();
   }
 
   function searchFor(text: string) {
     search.value = text;
-    return load();
+    return startOver();
   }
 
   /** Throws an ApiError when the server refuses, so that the form can show why. */
