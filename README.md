@@ -105,7 +105,7 @@ Every setting has a default. [`backend/.env.example`](backend/.env.example) list
 ## Architecture
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 36, "subGraphTitleMargin": {"top": 4, "bottom": 14}}}}%%
+%%{init: {"layout": "dagre", "flowchart": {"nodeSpacing": 24, "rankSpacing": 36, "subGraphTitleMargin": {"top": 4, "bottom": 14}}}}%%
 flowchart TB
   subgraph browser["Browser: Vue 3"]
     components["Components"] --> stores["Pinia stores"]
@@ -246,15 +246,14 @@ What comes next, and when:
 Order management is the natural first service. It has its own tables and rules, and the rest of the system only needs to hear about its events.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 40}}}%%
+%%{init: {"layout": "dagre", "flowchart": {"nodeSpacing": 24, "rankSpacing": 36}}}%%
 flowchart TB
   gateway["API gateway"] --> orders["Orders service"]
   orders --> db[("orders<br/>order_events")]
   db -- "outbox relay" --> broker{{"Message broker"}}
-  broker --> scheduling["Scheduling<br/>capacity"]
-  broker --> inventory["Inventory<br/>material"]
-  broker --> notifications["Notifications<br/>screens, email"]
-  broker --> analytics["Analytics<br/>reports"]
+  broker --> scheduling["Scheduling<br/>capacity, priority"]
+  broker --> inventory["Inventory<br/>reserves material"]
+  broker --> notifications["Notifications<br/>live screens, email"]
 ```
 
 1. **Publish the events that already exist.** Each change is written to `order_events` in the same transaction as the order, so a small relay can send them to Kafka or NATS without ever losing one. This is the outbox pattern.
