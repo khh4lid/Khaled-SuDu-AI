@@ -1,0 +1,13 @@
+# docker compose up, then open http://localhost:4100
+services:
+  takt:
+    build: .
+    ports:
+      - '4100:4100'
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-only-for-trying-it-out-on-your-own-machine}
+    volumes:
+      - takt-data:/app/backend/data
+
+volumes:
+  takt-data:
