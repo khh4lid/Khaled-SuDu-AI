@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Local settings and data
+.env
+backend/data/
+
+# Playwright output
+test-results/
+playwright-report/

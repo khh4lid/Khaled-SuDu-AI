@@ -1,0 +1,46 @@
+{
+  "name": "takt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production order dashboard built with Vue 3, Node.js and SQLite.",
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "predev": "node scripts/checkNode.js",
+    "dev": "concurrently --kill-others --names api,web --prefix-colors green,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "prestart": "node scripts/checkNode.js",
+    "start": "npm start -w backend",
+    "seed": "npm run seed -w backend",
+    "bench": "npm run bench -w backend",
+    "test": "npm test -w backend && npm test -w frontend",
+    "test:e2e": "playwright test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "glob": "^15.0.9",
+    "minimatch": "^11.0.21"
+  }
+}
