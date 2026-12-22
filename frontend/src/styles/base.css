@@ -1,0 +1,118 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--wall);
+  color: var(--ink);
+  font: 400 1rem/1.45 var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font: 750 1.625rem/1.1 var(--print);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1.5px solid var(--machine);
+  border-radius: var(--radius);
+  background: var(--machine);
+  color: var(--panel);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.button:hover {
+  border-color: var(--machine-deep);
+  background: var(--machine-deep);
+}
+.button.quiet {
+  background: transparent;
+  color: var(--machine);
+}
+.button.quiet:hover {
+  background: var(--sunken);
+}
+.button.compact {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+}
+/* Stays focusable while it waits, so that keyboard users do not lose their place. */
+.button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.55;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+.field label {
+  font-weight: 600;
+}
+.field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--late);
+  box-shadow: 0 0 0 1px var(--late);
+}
+.field .problem {
+  color: var(--late);
+  font-size: 0.9375rem;
+}
+
+.visually-hidden:not(:focus):not(:active) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

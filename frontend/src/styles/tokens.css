@@ -1,0 +1,29 @@
+:root {
+  /*
+   * The pale "eye-rest" green that factories painted walls and machines to cut glare. Control rooms
+   * follow the same idea today: keep the screen calm, so that colour can mean "look here". Only a
+   * late order, an order at risk, and the next decision get a strong colour.
+   */
+  --wall: #d5e2d8;
+  --panel: #f8faf7;
+  --sunken: #e9f0ea;
+  --line: #c3d2c7;
+  --line-strong: #7d9585;
+  --ink: #10261e;
+  --ink-soft: #435b4e;
+  --machine: #14573f;
+  --machine-deep: #0c3f2d;
+
+  --tag: #f5c84b;
+  --tag-line: #6b4e00;
+  --late: #ad1f17;
+  --late-wash: #fbe6e2;
+  --risk: #8a4600;
+  --risk-wash: #fdeccb;
+
+  --text: 'Sofia Sans Variable', system-ui, sans-serif;
+  --print: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+  --radius: 3px;
+  --glide: 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
