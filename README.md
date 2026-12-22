@@ -275,7 +275,7 @@ Two rules keep this reliable. Events may arrive twice, so each consumer remember
 | **Component and store** | The list, the form, late answers, bursts of changes | Runs in milliseconds, and covers what is hard to trigger in a browser |
 | **Browser** | The main journey, two people at once, a lost connection, keyboard only, and an accessibility scan of six screens | Proves that the parts work together |
 
-There are **122 unit, API and component tests** and **6 browser tests**. No test depends on today's date: the clock is fixed. [CI](.github/workflows/ci.yml) runs the first group on Linux, Windows and macOS and the second on Linux. It also builds the Docker image and checks that it answers.
+There are **122 unit, API and component tests** and **6 browser tests**. No test depends on today's date: the clock is fixed. [CI](.github/workflows/ci.yml) runs the first group on Linux and Windows and the second on Linux. It also builds the Docker image and checks that it answers. The first group [passed on macOS](https://github.com/khh4lid/Khaled-SuDu-AI/actions/runs/51101359491) too, but does not run there on every push, because GitHub often has no macOS machine free and reports that as a failure.
 
 **Not covered yet:** many users at once under sustained load, and browsers other than Chrome.
 
@@ -332,4 +332,4 @@ Handling a production order takes five routine steps: someone types it in, works
 | Solid buttons in every row competed with the one decision that matters | Row buttons became quiet, so that only the next step stands out |
 | A final code review found that a constant stream of changes could postpone the live refresh forever | The first change now starts the timer and later ones join it. A test covers it. |
 | A browser test showed that the keyboard focus was sometimes lost when a row left the list | The hand-off now follows the row's own events instead of guessing the timing |
-| On a fresh clone, `npm run dev` crashed because there was no `.env` file yet | The file is now optional, and CI starts the development servers on Linux, Windows and macOS |
+| On a fresh clone, `npm run dev` crashed because there was no `.env` file yet | The file is now optional, and CI starts the development servers on Linux and Windows |
