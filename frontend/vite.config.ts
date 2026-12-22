@@ -16,6 +16,11 @@ export default defineConfig(({ mode }) => {
     // Inlined fonts would be refused by the API's content security policy, which allows only files.
     build: { assetsInlineLimit: 0 },
     server: { proxy: { '/api': `http://localhost:${PORT}` } },
-    test: { environment: 'jsdom', include: ['tests/**/*.test.ts'], restoreMocks: true },
+    test: {
+      environment: 'jsdom',
+      include: ['tests/**/*.test.ts'],
+      restoreMocks: true,
+      coverage: { include: ['src/**/*.{ts,vue}'], reporter: ['text'] },
+    },
   };
 });

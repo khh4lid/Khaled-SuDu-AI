@@ -5,5 +5,6 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     // node:sqlite still prints an "experimental" warning on Node 22.
     execArgv: ['--disable-warning=ExperimentalWarning'],
+    coverage: { include: ['src/**/*.ts'], reporter: ['text'] },
   },
 });

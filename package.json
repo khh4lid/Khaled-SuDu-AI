@@ -20,6 +20,7 @@
     "seed": "npm run seed -w backend",
     "bench": "npm run bench -w backend",
     "test": "npm test -w backend && npm test -w frontend",
+    "coverage": "npm run coverage -w backend && npm run coverage -w frontend",
     "test:e2e": "playwright test",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
