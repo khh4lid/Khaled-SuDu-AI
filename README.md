@@ -4,7 +4,7 @@
 
 **Takt is a production order dashboard for factories**, built with Vue 3, Node.js and SQLite by Khaled Waleed for the SuDu AI Senior Full Stack Developer pre-task.
 
-[![Preview of the film: a ball of paper opens into a map of Malaysia, orders pile up, and Takt sorts them out](docs/media/preview.webp)](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-film.mp4)
+<a href="https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-film.mp4"><img src="docs/media/preview.webp" alt="Preview of the film: a ball of paper opens into a map of Malaysia, orders pile up, and Takt sorts them out" width="100%"></a>
 
 **[Watch the film](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-film.mp4)** (90 seconds, with sound). Every screen in it is the real app.
 
@@ -216,8 +216,8 @@ The same benchmark compares each design choice with the obvious alternative, as 
 
 | Choice | Time | Alternative | Time |
 |---|---:|---|---:|
-| Sort by the stored start-by day | **0.05 ms** | Work out the priority of every open order, then sort | 20.9 ms |
-| Jump to order 10,000 with a cursor | **0.05 ms** | Count past 10,000 orders with `OFFSET` | 0.31 ms |
+| Sort by the stored start-by day | **0.05&nbsp;ms** | Work out the priority of every open order, then sort | 20.9&nbsp;ms |
+| Jump to order 10,000 with a cursor | **0.05&nbsp;ms** | Count past 10,000 orders with `OFFSET` | 0.31&nbsp;ms |
 
 What makes it fast:
 
