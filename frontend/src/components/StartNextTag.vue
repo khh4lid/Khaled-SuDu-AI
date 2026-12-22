@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { explainPriority, formatDay, formatNumber } from '@/lib/format';
 import { useOrders } from '@/stores/orders';
 
@@ -7,32 +7,32 @@ const orders = useOrders();
 const order = computed(() => orders.summary?.nextUp ?? null);
 const isBusy = computed(() => order.value !== null && orders.busyIds.has(order.value.id));
 
-// Starting an order replaces the tag, and with it the button that had the focus. The heading gets the
-// focus rather than the new button, so that pressing Enter twice cannot start two orders.
-const section = useTemplateRef('section');
-const heading = useTemplateRef('heading');
-const keepFocus = ref(false);
-
 function start() {
-  if (!order.value || isBusy.value) return;
-  keepFocus.value = section.value?.contains(document.activeElement) ?? false;
-  void orders.changeStatus(order.value, 'In Progress');
+  if (order.value && !isBusy.value) void orders.changeStatus(order.value, 'In Progress');
 }
 
-function afterNewTag() {
-  if (keepFocus.value) heading.value?.focus();
-  keepFocus.value = false;
+// A new tag replaces the old one together with its button, which may have had the focus. The heading
+// then gets it rather than the new button, so that pressing Enter twice cannot start two orders.
+const heading = useTemplateRef('heading');
+let hadFocus = false;
+
+function beforeTagLeaves(tag: Element) {
+  hadFocus = tag.contains(document.activeElement);
+}
+function afterTagArrives() {
+  if (hadFocus) heading.value?.focus();
+  hadFocus = false;
 }
 </script>
 
 <!-- Modelled on the job tag that travels with an order around a factory. -->
 <template>
-  <section ref="section" class="start-next" aria-labelledby="start-next-heading">
+  <section class="start-next" aria-labelledby="start-next-heading">
     <svg class="string" viewBox="-80 -40 90 80" aria-hidden="true">
       <path d="M2 2C-22 14-38 22-58 13S-76-14-60-20-34-10-44 2" />
       <path d="M0 0C-20-8-34-4-44 2S-62 26-74 30" />
     </svg>
-    <Transition name="tag" mode="out-in" @after-enter="afterNewTag">
+    <Transition name="tag" mode="out-in" @before-leave="beforeTagLeaves" @after-enter="afterTagArrives">
       <div v-if="order" :key="order.id" class="tag">
         <h2 id="start-next-heading" ref="heading" tabindex="-1">Start this next</h2>
         <p class="product">{{ order.productName }}</p>
