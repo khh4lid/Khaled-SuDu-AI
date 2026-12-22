@@ -4,9 +4,9 @@
 
 **Takt is a production order dashboard for factories**, built with Vue 3, Node.js and SQLite by Khaled Waleed for the SuDu AI Full Stack Engineer pre-task.
 
-<a href="https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-film.mp4"><img src="docs/media/preview.webp" alt="Preview of the film: a ball of paper opens into a map of Malaysia, orders pile up, and Takt sorts them out" width="100%"></a>
+<a href="https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@db4e2ea/docs/media/takt-film.mp4"><img src="docs/media/preview.webp" alt="Preview of the film: a ball of paper opens into a map of Malaysia, orders pile up, and Takt sorts them out" width="100%"></a>
 
-**[Watch the film](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@main/docs/media/takt-film.mp4)** (90 seconds, with sound). Every screen in it is the real app.
+**[Watch the film](https://cdn.jsdelivr.net/gh/khh4lid/Khaled-SuDu-AI@db4e2ea/docs/media/takt-film.mp4)** (90 seconds, with sound). Every screen in it is the real app.
 
 | | | |
 |---|---|---|
