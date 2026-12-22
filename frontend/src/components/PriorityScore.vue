@@ -67,7 +67,9 @@ const reasonId = useId();
   background: var(--machine);
 }
 .reason {
-  max-width: 19rem;
+  /* Without a width of its own, it would squeeze into the narrow space beside a score on a phone. */
+  width: max-content;
+  max-width: min(19rem, 100vw - 2rem);
   margin: 0;
   padding: 0.75rem 0.875rem;
   border: 1.5px solid var(--ink);
@@ -82,7 +84,10 @@ const reasonId = useId();
   .reason {
     position-anchor: --score;
     position-area: bottom span-left;
-    position-try-fallbacks: flip-block;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-block flip-inline;
   }
 }
 @supports not (position-area: bottom) {

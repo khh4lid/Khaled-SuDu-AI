@@ -105,6 +105,20 @@ test('the address keeps the view, and an expired session returns to sign-in', as
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 });
 
+test('on a phone, the reason behind a priority is wide enough to read', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+
+  await page
+    .getByRole('button', { name: /^Priority \d+/ })
+    .nth(2)
+    .click();
+  const box = await page.locator(':popover-open').boundingBox();
+  expect(box!.width).toBeGreaterThan(240);
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+});
+
 test('has no detectable accessibility problems in any state', async ({ page }) => {
   const check = async (state: string) => {
     const { violations } = await new AxeBuilder({ page })
